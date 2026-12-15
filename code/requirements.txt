@@ -1,0 +1,47 @@
+# Pinned to the versions the checkpoints in 420/ were written with.
+# TensorFlow 2.17 requires numpy<2.1 — installing a newer numpy breaks
+# `import tensorflow` with "initialization of _pywrap_checkpoint_reader
+# raised unreported exception". Keep these two together.
+numpy<2.1
+tensorflow>=2.11.1,<2.18.0
+# The checkpoints say which Keras wrote them: `unzip -p <file> metadata.json` reports 3.11.3 for
+# every app but IMDB (3.9.2). The Keras that ships with TensorFlow 2.17 (3.4) cannot read them
+# (FIXES.md F23), so the floor is the writing version, not TensorFlow's default.
+keras>=3.11,<3.16
+
+# Federated learning. The <1.16 bound matches every app's pyproject.toml.
+flwr[simulation]>=1.15.0,<1.16.0
+# 0.6 sorts the classes its DirichletPartitioner draws in turn; earlier versions did not, which
+# gives other non-IID clients from the same seed. Pinned, so the partitions are those of 0.6;
+# CelebA can still replay the older order with `label-order` (FIXES.md F31).
+flwr-datasets[vision]==0.6.0
+ray
+# The flwr CLI is built on click 8.1's API: with click 8.2 or newer every `flwr` command dies at
+# startup with "TypeError: Secondary flag is not valid for non-boolean flag", so no training can be
+# launched at all (FIXES.md F24). pip warns that huggingface-hub wants a newer click; its library
+# side works with this one, and only its own CLI needs the newer version.
+click<8.2
+
+# Data / models. ADULT is re-encoded from OpenML on every run, so its test matrix depends on these
+# two versions: pinned (FIXES.md F13).
+scikit-learn==1.9.0
+pandas==3.0.5
+scipy
+toml
+requests
+tqdm
+# Hugging Face datasets reads through pyarrow, and pyarrow 26 needs NumPy 2, which TensorFlow 2.17
+# cannot take: a fresh install then fails at `import datasets`, before any training (FIXES.md F32).
+pyarrow==25.0.1
+
+# IMDB text embedding (Universal Sentence Encoder). tensorflow_hub imports pkg_resources at
+# import time, and setuptools dropped it in 81, so every IMDB run needs the older setuptools
+# (FIXES.md F22).
+tensorflow-hub
+setuptools<81
+
+# Membership-inference attack (privacy_metric.py)
+adversarial-robustness-toolbox[tensorflow]
+
+# Figures (paper/_run_figs.py)
+matplotlib
