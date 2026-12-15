@@ -1,4 +1,4 @@
-# Fairness Scores for Federated Client Evaluations
+# Group gaps in client contribution scores
 
 Code and results of the paper. A client is scored by how it changes the gap between two groups
 (demographic parity and equalized odds) in accuracy, loss, reliability (Gaussian noise) and
